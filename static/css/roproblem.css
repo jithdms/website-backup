@@ -1,0 +1,100 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  background-color: #eef1f5;
+  color: #333;
+}
+
+/* 사이드바 */
+.sidebar {
+  width: 220px;
+  background-color: #2f3640;
+  color: #f5f6fa;
+  height: 100vh;
+  padding: 20px;
+  position: fixed;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar h2 {
+  font-size: 22px;
+  margin-bottom: 20px;
+  color: #f5f6fa;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar nav ul li {
+  margin: 12px 0;
+}
+
+.menu-button {
+  display: block;
+  width: 85%;
+  padding: 10px 14px;
+  background-color: #353b48;
+  color: #f5f6fa;
+  border: none;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.1s;
+  margin: 0 auto;
+}
+
+.menu-button:hover {
+  background-color: #00a8ff;
+  color: white;
+  transform: scale(1.03);
+}
+
+/* 본문 콘텐츠 */
+.content {
+  margin-left: 270px;
+  padding: 40px;
+  width: calc(100% - 270px);
+  box-sizing: border-box;
+}
+
+/* 카드 형식 */
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.card h3 {
+  margin-top: 0;
+  font-size: 20px;
+  color: #192a56;
+  margin-bottom: 16px;
+}
+
+/* 버튼 */
+button {
+  padding: 10px 20px;
+  border: none;
+  background-color: #00a8ff;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+button:hover {
+  background-color: #0097e6;
+}

@@ -1,0 +1,251 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f5f5f5;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    overflow-y: hidden;
+  }
+  
+  .layout {
+    display: flex;
+    max-width: 1100px;
+    width: 100%;
+    height: 95vh;
+    margin: 30px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+  }
+  
+  .sidebar {
+    width: 180px;
+    background-color: #2f2f2f;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 20px;
+  }
+  
+  .sidebar .logo {
+    font-size: 30px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  
+  .sidebar ul {
+    list-style: none;
+    padding: 0;
+    width: 100%;
+  }
+  
+  .sidebar li {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  
+  .sidebar a {
+    color: white;
+    text-decoration: none;
+    display: block;
+    padding: 19px;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  
+  .sidebar a:hover {
+    background-color: #444;
+  }
+  
+  .container {
+    flex: 1;
+    padding: 30px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    /* justify-content: space-between; */
+  }
+  
+  .header {
+    display: flex;
+    align-items: flex-start;
+    margin-left: 25px;
+  }
+  
+  .stage-number {
+    font-size: 72px;
+    font-weight: 600;
+    color: #333;
+    margin-right: 16px;
+  }
+  
+  .title-section {
+    margin-top: 30px;
+  }
+  
+  .title-section .title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #222;
+  }
+  
+  .title-section .description {
+    margin: 10px 0;
+    color: #555;
+    font-size: 14px;
+  }
+  
+  .title-section .link {
+    color: #007acc;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  
+  .flag-container {
+    background-color: #fafafa;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 16px;
+    max-width: 420px;
+    margin: 0 auto;
+    text-align: center;
+    margin-top: auto;  /* ✅ 하단 정렬 효과 */
+  }
+  
+  .result-message {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  
+  .flag-input-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .flag-input-group input {
+    padding: 8px;
+    font-size: 14px;
+    width: 230px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  
+  .flag-input-group button {
+    padding: 8px 14px;
+    font-size: 14px;
+    border: 1px solid #4CAF50;
+    background-color: white;
+    color: #4CAF50;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  .flag-input-group button:hover {
+    background-color: #4CAF50;
+    color: white;
+  }
+  
+  .top-bar {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    display: flex;
+    flex-direction: column;  /* ✅ 세로 정렬 */
+    align-items: flex-end;   /* ✅ 오른쪽 정렬 */
+    gap: 10px;               /* 버튼 사이 간격 */
+    z-index: 1000;
+  }
+  
+  
+  .home-button {
+    font-size: 14px;
+    padding: 8px 26px;
+    border: 1px solid #007BFF;
+    border-radius: 4px;
+    background-color: white;
+    color: #007BFF;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    margin-left: 8px;
+  }
+  
+  .home-button:hover {
+    background-color: #007BFF;
+    color: white;
+  }
+  
+  @media (max-width: 1500px) {
+    .top-bar {
+      display: none;
+    }
+  }
+  
+  
+  .solution-toggle {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 999;
+  }
+  
+  #solution-button {
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  
+  .solution-box {
+    margin-top: 10px;
+    padding: 12px;
+    background-color: #f9f9f9;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    width: 300px;
+    font-size: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    display: none;
+  }
+  
+  .solution-box.show {
+    display: block;
+  }
+  
+  .hidden {
+    display: none;
+  }
+  @media (max-width: 1500px) {
+    .solution-toggle {
+      display: none;
+    }
+  }
+  
+  /* 취소선(가운데 줄) + 연하게 보이도록 */
+.sidebar a.solved {
+  text-decoration: line-through;
+  color: #888;         /* 필요에 따라 바꿔도 좋습니다 */
+  pointer-events: none; /* 이미 클리어된 단계는 클릭 방지 */
+}
+
+#solution-box {
+  background-color: #f9f9f9;
+  border: 1px solid #ccc;
+  padding: 16px;
+  margin-top: 10px;
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  line-height: 1.5;
+}

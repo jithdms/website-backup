@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>로그인</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+  <div class="login-container">
+    <h2>로그인</h2>
+
+    {% if error %}
+    <div class="flash-message" style="color: red; margin-bottom: 10px;">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <input type="text" name="username" placeholder="아이디를 입력해주세요" class="input-box" required />
+      <input type="password" name="password" placeholder="비밀번호를 입력해주세요" class="input-box" required />
+      <button type="submit" class="login-btn">로그인</button>
+    </form>
+
+    <form action="{{ url_for('register') }}" method="get">
+      <button type="submit" class="signup-btn">회원가입</button>
+    </form>
+  </div>
+</body>
+</html>

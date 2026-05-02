@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>마이 페이지</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/mypage.css') }}">
+</head>
+<body>
+
+  <button class="close-btn" onclick="location.href='/index'">✕</button>
+
+  <div class="profile-container mypage" data-current-user="{{ session_user }}">
+    <div class="profile-header">
+      <img src="{{ profile_image }}" alt="프로필 이미지" class="profile-img" />
+      <div class="user-info">
+        <p class="user-id">@{{ username }}</p>
+        <div class="name-follow-row">
+          <h2>{{ realname }}</h2>
+          <div class="follow-stats">
+            <div class="follow-item">
+              <span id="followerBtn" style="cursor:pointer;">팔로워 <span class="count" id="followerCount">{{ follower_count }}</span></span>
+            </div>
+            <div class="follow-item">
+              <span id="followingBtn" style="cursor:pointer;">팔로잉 <span class="count" id="followingCount">{{ following_count }}</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="follow-action" data-username="{{ username }}">
+          {% if session_user != username %}
+            <button id="followBtn">
+              {% if is_following %}팔로잉{% else %}팔로우{% endif %}
+            </button>
+            <button id="favoriteBtn">
+              {% if is_favorite %}⭐ 즐겨찾기 중{% else %}⭐ 즐겨찾기{% endif %}
+            </button>
+          {% else %}
+            <button class="follow-btn" disabled>팔로우</button>
+            <button class="favorite-btn" disabled>⭐ 즐겨찾기</button>
+            <button class="settings-btn" id="settingsBtn">⚙️ 설정</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div id="posts" class="post-grid">
+      {% for post in posts %}
+        <img src="{{ post.image_path }}" alt="게시물" class="post-img" data-src="{{ post.image_path }}" />
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="imageModal" class="modal hidden">
+    <div class="modal-content image-viewer">
+      <span class="close">&times;</span>
+      <img id="modalImage" src="" alt="확대 이미지" />
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h3>설정</h3>
+      <form id="settingsForm">
+        <label>새 아이디: <input type="text" name="new_username" /></label><br>
+        <label>새 비밀번호: <input type="password" name="new_password" /></label><br>
+        <button type="submit">변경하기</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h3 id="modalTitle">팔로워</h3>
+      <ul id="modalList">
+        {% for user in modal_users %}
+          <li>{{ user.userid }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- {% if show_flag %}
+    <div style="margin-top: 20px; background: #222; color: #0f0; padding: 10px; border-radius: 5px;">
+        FLAG{idor_exposed_user_info}
+    </div>
+  {% endif %} -->
+
+    {% if solved_flag %}
+    <div id="solvedModal" class="modal" style="display:flex;">
+      <div class="modal-content">
+        <h2>✅ 문제를 해결하셨습니다!</h2>
+        <p class="flag-text">🎉 FLAG: {{ solved_flag }}</p>
+        <button onclick="window.close()">닫기</button>
+      </div>
+    </div>
+  {% endif %}
+
+
+
+
+  <script src="{{ url_for('static', filename='js/mypage.js') }}"></script>
+  <style>
+.modal {
+  /* display: none; */
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+}
+.modal-content {
+  background: white;
+  padding: 2em;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 0 20px black;
+}
+.flag-text {
+  margin-top: 1em;
+  font-size: 1.3em;
+  font-weight: bold;
+  color: green;
+}
+</style>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>시스템 말살 완료</title>
+  <style>
+    body {
+      background: black;
+      color: #00ff00;
+      font-family: monospace;
+      padding: 2em;
+      white-space: pre-wrap;
+    }
+    #dialogue {
+      font-size: 1.2em;
+      line-height: 1.6em;
+    }
+    #final-btn {
+      display: inline-block;
+      margin-top: 2em;
+      padding: 10px 20px;
+      font-size: 1.2em;
+      color: black;
+      background-color: #00ff00;
+      border: none;
+      border-radius: 6px;
+      font-family: monospace;
+      text-decoration: none;
+      box-shadow: 0 0 10px #00ff00;
+      transition: background 0.3s;
+    }
+    #final-btn:hover {
+      background-color: #22ff22;
+    }
+  </style>
+</head>
+<body>
+  <h1>시스템 말살 작전: 완료</h1>
+
+  <div id="dialogue"></div>
+
+  <script>
+    const lines = [
+      "2XXX년, 감시 시스템 'OMNIA'가 전 세계를 통제하고 '있었다'.",
+      "하지만, 당신은 마지막 방어선을 뚫었다...",
+      "이제, 최종 침투를 시작할 시간이다.",
+      "",
+      "[OMNIA] Warning!: 핵심 모듈 손상 감지...",
+      "[OMNIA] 보안 루틴 실행 중...",
+      "[OMNIA] 오류... 오류... 감시 시스템 종료 중...",
+      "",
+      "[YOU] 너희가 만든 이 세계는 끝났어.",
+      "[YOU] 이제, 우리는 진짜 자유를 선택할 거야.",
+      "",
+      "[OMNIA] NEXUS.NET 루트 시스템 종료...",
+      "[OMNIA] OMNIA 연결 해제됨.",
+      "[OMNIA] :: GOODBYE ::"
+    ];
+
+    let index = 0;
+    const dialogueDiv = document.getElementById('dialogue');
+
+    function showNextLine() {
+      if (index < lines.length) {
+        const p = document.createElement('p');
+        p.textContent = lines[index++];
+        dialogueDiv.appendChild(p);
+        setTimeout(showNextLine, 1800);
+      } else {
+        // 대사 끝나면 버튼 생성
+        const btn = document.createElement('a');
+        btn.href = "{{ url_for('final_game') }}";  // Flask 라우트 연결
+        btn.id = 'final-btn';
+        btn.textContent = "👉 마지막 미션 시작";
+        document.body.appendChild(btn);
+      }
+    }
+
+    showNextLine();
+  </script>
+</body>
+</html>

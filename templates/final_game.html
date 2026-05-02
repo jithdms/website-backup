@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>최종 침투 - 숫자 슬라이드 퍼즐</title>
+  <style>
+    body {
+      background: #111;
+      color: rgb(255, 255, 255);
+      font-family: monospace;
+      text-align: center;
+      padding-top: 50px;
+    }
+    #game {
+      display: grid;
+      grid-template-columns: repeat(4, 60px);
+      grid-template-rows: repeat(4, 60px);
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .tile {
+      width: 60px;
+      height: 60px;
+      background: #b8b8b8;
+      font-weight: bold;
+      font-size: 20px;
+      line-height: 60px;
+      text-align: center;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 0 3px white;
+    }
+    .empty {
+      background: #111;
+      cursor: default;
+    }
+    #success, #fail {
+      display: none;
+      color: rgb(21, 255, 0);
+      font-size: 1.5em;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>숫자 슬라이드 퍼즐</h1>
+  <div id="game"></div>
+  <div>남은 시간: <span id="timer">60</span>초</div>
+  <div id="success">침투 성공! 최종 엔딩으로 이동합니다...</div>
+  <div id="fail">실패! 다시 도전하세요.</div>
+
+  <script>
+    const game = document.getElementById('game');
+    const timerEl = document.getElementById('timer');
+    const successEl = document.getElementById('success');
+    const failEl = document.getElementById('fail');
+    let timer = 60;
+    let emptyIndex = 15;
+    let tiles = [];
+
+    function createTiles() {
+  const nums = [...Array(15).keys()].map(n => n + 1);
+  shuffle(nums);
+  nums.push(null); // 마지막은 빈칸
+
+  game.innerHTML = '';
+  tiles = [];
+
+  nums.forEach((num, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.dataset.index = i;
+
+    if (num === null) {
+      tile.classList.add('empty');
+      tile.textContent = '';
+      emptyIndex = i;
+    } else {
+      tile.textContent = String(num).padStart(2, '0');
+      tile.addEventListener('click', handleClick);
+    }
+
+    tiles.push(tile);
+    game.appendChild(tile);
+  });
+}
+
+function handleClick(e) {
+  const index = tiles.indexOf(e.target);
+  moveTile(index);
+}
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function moveTile(index) {
+  const x = index % 4;
+  const y = Math.floor(index / 4);
+  const ex = emptyIndex % 4;
+  const ey = Math.floor(emptyIndex / 4);
+
+  const dx = Math.abs(x - ex);
+  const dy = Math.abs(y - ey);
+
+  // 상하좌우 인접 확인
+  if ((dx === 1 && dy === 0) || (dx === 0 && dy === 1)) {
+    // 기존 타일과 빈칸을 바꿈
+    const movingTile = tiles[index];
+    const emptyTile = tiles[emptyIndex];
+
+    // 교환: 텍스트
+    emptyTile.textContent = movingTile.textContent;
+    movingTile.textContent = '';
+
+    // 클래스 처리
+    emptyTile.classList.remove('empty');
+    emptyTile.addEventListener('click', handleClick);
+
+    movingTile.classList.add('empty');
+    movingTile.removeEventListener('click', handleClick);
+
+    // 인덱스 갱신
+    emptyIndex = index;
+
+    checkWin();
+  }
+}
+
+
+    function checkWin() {
+      const correct = [...Array(15).keys()].map(n => String(n + 1).padStart(2, '0'));
+      for (let i = 0; i < 15; i++) {
+        if (tiles[i].textContent !== correct[i]) return;
+      }
+      successEl.style.display = 'block';
+      setTimeout(() => window.location.href = '/final-ending', 3000);
+    }
+
+    function startTimer() {
+      const interval = setInterval(() => {
+        if (--timer <= 0) {
+          clearInterval(interval);
+          failEl.style.display = 'block';
+          setTimeout(() => window.location.href = '/problem-list', 3000);
+        }
+        timerEl.textContent = timer;
+      }, 1000);
+    }
+
+    createTiles();
+    startTimer();
+
+
+  // 기존 코드 아래에 붙여주세요
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key.toLowerCase() === 'h') {
+      e.preventDefault();
+      alert("다음으로 넘어갑니다");
+      window.location.href = "/final-ending";
+    }
+  });
+
+
+
+  </script>
+</body>
+</html>

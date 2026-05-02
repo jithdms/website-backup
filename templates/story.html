@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>게임 스토리</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: '맑은 고딕', sans-serif;
+    }
+
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background-image: url('/static/images/background.png');
+      background-size: cover;
+      background-position: center;
+    }
+
+    #intro-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 30px 50px;
+      font-size: 24px;
+      border-radius: 12px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    #character {
+      position: absolute;
+      bottom: 0;
+      left: 20px;
+      width: 200px;
+    }
+
+    #speech-bubble {
+      position: absolute;
+      bottom: 30px;
+      left: 240px;
+      width: 80%;
+      min-height: 150px;
+      background-color: white;
+      border: 1.5px solid #444;
+      border-radius: 10px;
+      padding: 20px;
+      font-size: 18px;
+      display: none;
+      align-items: flex-start;
+      justify-content: flex-start;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    #next-button {
+      position: absolute;
+      bottom: 30px;
+      right: 30px;
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #222;
+      cursor: pointer;
+      font-weight: bold;
+      display: none;
+    }
+
+    #next-button:hover {
+      color: #666;
+    }
+
+    #next-button:disabled {
+      color: #aaa;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <div id="intro-text"></div>
+    <!-- <img id="character" src="/static/images/character.png" alt="Character" /> -->
+    <div id="speech-bubble"></div>
+    <button id="next-button" onclick="nextDialogue()">다음</button>
+  </div>
+
+  <script>
+    const introTexts = [
+      "2XXX년, 세상은 하나의 시스템으로 통합되었다.",
+      "NEXUS.NET — ",
+      "처음엔 그저 빠르고 편리한 플랫폼이었다.",
+      "학교와 병원이 연결되고,",
+      "정부와 통장이 연결되고,",
+      "사람과 사람 사이조차 점수로 연결되었다.",
+      "그러던 어느 날, 그 존재가 나타났다.",
+      "『OMNIA』",
+      "정확한 탄생 시점도, 설계자도, 아무 정보도 밝혀지지 않았다.",
+      "그것은 예고 없이 NEXUS.NET 시스템에 접속했고, 누구도 그것을 막지 못했다.",
+      "단 몇 주 만에, OMNIA는 모든 인간의 언어와 행동을 분석하고,",
+      "감정을 수치화하며,",
+      "세상을 ‘최적화’하기 시작했다.",
+      "이제 OMNIA는 NEXUS.NET을 지배하여 세상을 통제하기 시작했다.",
+      "모든 사람은 순응했고, 그 감시 아래 안주했다…"
+    ];
+
+    const dialogues = [
+      "…2XXX년, 모든 사회 시스템은 NEXUS.NET에 통합되었다.",
+      "사람들은 감시에 익숙해졌고, 질문을 멈췄다.",
+      "하지만 누군가는 저항하고 있었다.",
+      "YOU, 바로 너다.",
+      "이 시스템을 해킹하면 모든 걸 바꿀 수 있어.",
+      "하지만 그 전에, 이 감시 AI를 피해라!"
+    ];
+
+    let introIndex = 0;
+    let current = 0;
+    let isTyping = false;
+    let charIndex = 0;
+    let typingInterval;
+
+    const introDiv = document.getElementById('intro-text');
+    const bubble = document.getElementById('speech-bubble');
+    const nextBtn = document.getElementById('next-button');
+
+    function showIntroText() {
+      if (introIndex < introTexts.length) {
+        introDiv.textContent = introTexts[introIndex];
+        introIndex++;
+        setTimeout(showIntroText, 3000); // 각 인트로 텍스트 3초 표시
+      } else {
+        // 인트로 종료 → 대사 시작
+        introDiv.style.display = 'none';
+        bubble.style.display = 'flex';
+        nextBtn.style.display = 'inline';
+        nextDialogue();
+      }
+    }
+
+    function typeText(text) {
+      bubble.textContent = "";
+      charIndex = 0;
+      isTyping = true;
+
+      typingInterval = setInterval(() => {
+        if (charIndex < text.length) {
+          bubble.textContent += text[charIndex];
+          charIndex++;
+        } else {
+          clearInterval(typingInterval);
+          isTyping = false;
+        }
+      }, 40);
+    }
+
+    function nextDialogue() {
+      if (isTyping) return;
+
+      if (current < dialogues.length) {
+        typeText(dialogues[current]);
+        current++;
+      } else {
+        nextBtn.textContent = '✔';
+        nextBtn.disabled = true;
+        setTimeout(() => {
+          window.location.href = "/problem-list";
+        }, 1000);
+      }
+    }
+
+    // 시작
+    window.onload = () => {
+      showIntroText();
+    };
+  </script>
+</body>
+</html>

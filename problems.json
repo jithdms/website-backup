@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "작은 카페의 비밀",
+    "description": "HTML 주석 속 비밀번호를 찾아보세요.",
+    "link": "/problem/1"
+  },
+  {
+    "id": 2,
+    "title": "로그인 페이지의 함정",
+    "description": "SQL Injection으로 관리자 계정을 탈취하세요.",
+    "link": "/problem/2"
+  },
+  {
+    "id": 8,
+    "title": "XSS로 FLAG 탈취",
+    "description": "댓글에 악성 스크립트를 심어 FLAG를 얻으세요.",
+    "link": "/problem/8"
+  }
+]

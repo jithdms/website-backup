@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>SNS 관리자 페이지</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sns-admin.css') }}">
+</head>
+<!-- 🎯 플래그 표시 (페이지 하단 중앙 고정) -->
+<div style="
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111;
+  color: #0f0;
+  padding: 10px 20px;
+  font-family: monospace;
+  font-size: 16px;
+  z-index: 9999;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+">
+  FLAG{sentinel_session_stolen}
+</div>
+
+<body>
+
+
+  <aside class="sidebar">
+    <h2>SNS 관리자 페이지</h2>
+    <nav>
+      <ul>
+        <li><a class="menu-button" href="#sns-users">유저 목록</a></li>
+        <li><a class="menu-button" href="#sns-posts">게시글 목록</a></li>
+      </ul>
+    </nav>
+    <div class="sns-admin-link">
+      <a href="{{ url_for('show_index') }}">SNS 메인 페이지 이동</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    
+
+    <!-- ✅ 유저 목록 -->
+    <section class="card" id="sns-users">
+      <h3>1. 유저 목록</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>아이디</th><th>가입일</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td><div>{{ user.username|safe }}</div></td>
+            <td>
+              {% if user.created_at %}
+                {{ user.created_at.strftime('%Y-%m-%d') }}
+              {% else %}
+                없음
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ✅ 게시글 목록 -->
+    <section class="card" id="sns-posts">
+      <h3>2. 게시글 목록</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>이미지</th><th>내용</th><th>작성자</th><th>작성일</th><th>관리</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+          <tr>
+            <td>{{ post.id }}</td> <!-- 🔥 게시글 ID -->
+            <td>
+              {% if post.image_path %}
+              <img src="{{ post.image_path }}" alt="post image" width="80">
+              {% else %}
+              없음
+              {% endif %}
+            </td>
+            <td>{{ post.content }}</td>
+            <td>{{ post.username if post.username else '없음' }}</td>
+            <td>{{ post.created_at.strftime('%Y-%m-%d') if post.created_at else '없음' }}</td>
+            <td>
+              <div class="btn-group">
+                <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST" style="display:inline;">
+                  <button type="submit" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</button>
+                </form>
+                <button class="edit-button"
+                        data-id="{{ post.id }}"
+                        data-content="{{ post.content }}"
+                        data-image="{{ post.image_path or '' }}">수정</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- ✅ 수정 모달 -->
+  <div id="editModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h3>게시글 수정</h3>
+      <form id="editForm" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="post_id" id="edit-post-id">
+
+        <label for="edit-content">내용</label>
+        <textarea name="content" id="edit-content" rows="4" style="width: 100%;"></textarea>
+
+        <div id="current-image-box" style="margin-top: 10px;">
+          <p>현재 이미지:</p>
+          <img id="current-image-preview" src="" alt="현재 이미지" style="max-width: 100px; max-height: 100px;"><br>
+          <label><input type="checkbox" name="delete_image" id="delete-image"> 이미지 삭제</label>
+        </div>
+
+        <label for="edit-image">새 이미지 업로드</label>
+        <input type="file" name="image" id="edit-image" accept="image/*">
+
+        <div style="margin-top: 10px; display: flex; gap: 10px;">
+          <button type="submit">저장</button>
+          <button type="button" onclick="closeModal()">취소</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/sns-admin.js') }}"></script>
+</body>
+</html>

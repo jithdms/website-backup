@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>관리자 페이지</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/problem-admin.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <h2>관리자 메뉴</h2>
+    <nav>
+      <ul>
+        <li><a class="menu-button" href="#user">유저 관리</a></li>
+        <li><a class="menu-button" href="#posts">문제 관리</a></li>
+        <!-- <li><a class="menu-button" href="#reports">신고 내역</a></li> -->
+        <li><a class="menu-button" href="#notes">관리자 메모</a></li>
+      </ul>
+    </nav>
+
+    <div class="sns-admin-link">
+      <a href="{{ url_for('sns_admin') }}">SNS 관리자 페이지</a>
+    </div>
+    <div class="sns-admin-link">
+      <a href="{{ url_for('sns_main') }}">SNS 이동하기</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <section class="dashboard-grid two-column">
+      <div class="card" id="user">
+        <h3>1. 유저 관리</h3>
+        <table class="limit-table">
+          <thead>
+            <tr><th>ID</th><th>닉네임</th><th>이메일</th><th>가입일</th><th>관리</th></tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td>{{ user.id }}</td>
+              <td>{{ user.username }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.created_at }}</td>
+              <td><div class="btn-group"><button class="delete-user" data-id="{{ user.id }}">삭제</button></div></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" id="posts">
+        <h3>2. 문제 관리</h3>
+        <table>
+          <thead>
+            <tr><th>단계</th><th>이미지</th><th>제목</th><th>목표</th><th>설명</th><th>관리</th></tr>
+          </thead>
+          <tbody>
+            {% for p in problems %}
+            <tr data-problem-id="{{ p.id }}">
+              <td>{{ p.stage }}</td>
+              <td><img src="{{ url_for('static', filename='images/problem' ~ p.stage ~ '.png') }}" alt="문제 이미지" width="80"></td>
+              <td>{{ p.title }}</td>
+              <td>{{ p.objective }}</td>
+              <td>{{ p.description }}</td>
+              <td>
+                <div class="btn-group">
+                  <button class="edit-problem">수정</button>
+                  <button class="delete-problem">삭제</button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- <section class="dashboard-grid single-column">
+      <div class="card" id="reports">
+        <h3>3. 신고/문의 내역 보기</h3>
+        <table>
+          <thead>
+            <tr><th>신고자</th><th>대상</th><th>사유</th><th>관리</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>user123</td><td>게시물 #42</td><td>욕설 포함</td><td><button>답변</button><button>확인</button></td></tr>
+            <tr><td>user999</td><td>댓글 #13</td><td>광고</td><td><button>답변</button><button>확인</button></td></tr>
+          </tbody>
+        </table>
+      </div> -->
+
+      <!-- <div class="card" id="uploads">
+        <h3>4. 이미지 업로드 목록</h3>
+        <table>
+          <thead>
+            <tr><th>미리보기</th><th>파일명</th><th>사용자</th><th>관리</th></tr>
+          </thead>
+          <tbody>
+            {% for u in uploads %}
+            <tr>
+              <td><img src="{{ url_for('static', filename=u.image_path) }}" width="80"></td>
+              <td>{{ u.image_path.split('/')[-1] }}</td>
+              <td>{{ u.username }}</td>
+              <td><button>삭제</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div> -->
+
+      <div id="notes" class="card">
+        <h3>관리자 메모</h3>
+        <textarea placeholder="메모를 작성하세요..."></textarea>
+        <button>저장</button>
+
+        <div class="memo-container">
+          {% for note in notes %}
+            <div class="memo-box" data-note-id="{{ note.id }}">
+              <p>{{ note.note }}</p>
+              <div class="btn-group">
+                <button class="edit-memo">수정</button>
+                <button class="delete-memo">삭제</button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- <div class="card" id="logs">
+        <h3>6. 시스템 설정/로그 보기</h3>
+        <ul>
+          {% for log in logs %}
+          <li>{{ log.time }} - {{ log.action }} (IP: {{ log.ip }})</li>
+          {% endfor %}
+        </ul>
+      </div> -->
+
+      <!-- <div class="card" id="flag">
+        <h3>7. FLAG 노출 구역</h3>
+        {% if is_admin %}
+          <p><strong>FLAG: DH{example_flag}</strong></p>
+        {% else %}
+          <p><strong>관리자 인증 필요</strong></p>
+          <button disabled>FLAG 보기</button>
+        {% endif %}
+      </div> -->
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/problem-admin.js') }}"></script>
+</body>
+</html>

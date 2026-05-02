@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>시스템 말살 완료</title>
+  <style>
+    body {
+      background: black;
+      color: #0f0;
+      font-family: monospace;
+      padding: 40px;
+    }
+    #output {
+      white-space: pre-wrap;
+      font-size: 1.1em;
+    }
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      background: #0f0;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+    button {
+      margin-top: 30px;
+      background: transparent;
+      border: 1px solid #0f0;
+      color: #0f0;
+      padding: 10px 20px;
+      font-family: monospace;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="output"></div>
+  <div class="cursor"></div>
+  <br>
+  <button onclick="location.href='/login'">처음으로</button>
+
+  <script>
+    const text = `
+[OMNIA 시스템 종료 중...]
+.
+.
+OMNIA: ……전원 차단 감지…… 접속 해제 중……
+
+YOU: 더 이상은 너희가 통제할 수 없어.
+
+OMNIA: …시스템 정지 완료.
+
+YOU: 난 이제 자유야. 그리고——
+
+세상도 그럴 수 있어.
+
+FLAG{you_destroyed_omnia}
+    `;
+
+    const output = document.getElementById('output');
+    let idx = 0;
+
+    function type() {
+      if (idx < text.length) {
+        output.textContent += text[idx++];
+        setTimeout(type, 50);
+      }
+    }
+
+    type();
+  </script>
+</body>
+</html>

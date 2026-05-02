@@ -1,0 +1,246 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  background-color: #eef1f5;
+  color: #333;
+}
+
+.sidebar {
+  width: 220px;
+  background-color: #2f3640;
+  color: #f5f6fa;
+  height: 100vh;
+  padding: 20px;
+  position: fixed;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar h2 {
+  font-size: 22px;
+  margin-bottom: 20px;
+  color: #f5f6fa;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar nav ul li {
+  margin: 12px 0;
+}
+
+.menu-button {
+  display: block;
+  width: 85%;
+  padding: 10px 14px;
+  background-color: #353b48;
+  color: #f5f6fa;
+  border: none;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.1s;
+  margin: 0 auto;
+}
+
+.menu-button:hover {
+  background-color: #00a8ff;
+  color: white;
+  transform: scale(1.03);
+}
+
+.content {
+  margin-left: 270px;
+  padding: 40px;
+  width: calc(100% - 270px);
+  box-sizing: border-box;
+}
+
+.dashboard-grid.two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(300px, 1fr));
+  grid-gap: 24px;
+}
+
+.dashboard-grid.single-column {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-gap: 24px;
+  margin-top: 40px;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.card h3 {
+  margin-top: 0;
+  font-size: 20px;
+  color: #192a56;
+  margin-bottom: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background-color: #fafafa;
+  overflow: hidden;
+}
+
+table th {
+  background-color: #f1f2f6;
+  color: #2f3640;
+  font-weight: 600;
+}
+
+table th, table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+  font-size: 14px;
+}
+
+button {
+  padding: 6px 12px;
+  border: none;
+  background-color: #00a8ff;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  margin-right: 5px;
+  transition: background-color 0.2s;
+}
+
+button:hover {
+  background-color: #0097e6;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  resize: vertical;
+}
+
+ul {
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+ul li {
+  margin-bottom: 10px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+/* 반응형: 화면이 작아지면 두 칸짜리 그리드를 한 칸으로 */
+@media screen and (max-width: 1500px) {
+  .dashboard-grid.two-column {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hidden-row {
+  display: none;
+}
+
+.show-more-btn {
+  margin-top: 12px;
+  background-color: #dcdde1;
+  color: #2f3640;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  width: 100%; /* 🔹 카드 전체 너비로 확장 */
+  box-sizing: border-box;
+}
+
+.fixed-textarea {
+  width: 100%;
+  height: 150px;
+  padding: 10px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  resize: none; /* ← 크기 조절 비활성화 */
+  box-sizing: border-box;
+}
+
+/* 셀 안에서 버튼 그룹 가운데 정렬 */
+td > .btn-group {
+  display: flex;
+  justify-content: center;  /* 가로 가운데 정렬 */
+  align-items: center;      /* 세로 가운데 정렬 */
+  gap: 6px;
+  height: 100%;
+}
+
+td {
+  vertical-align: middle;
+  text-align: center;
+}
+
+/* 모든 td 내 div가 가운데 정렬되도록 */
+td .btn-group,
+td .btn-single {
+  display: flex;
+  justify-content: center;  /* 가로 중앙 */
+  align-items: center;      /* 세로 중앙 */
+  gap: 6px;
+  height: 100%;
+}
+
+/* 버튼이 단독일 경우 td도 중앙 정렬 */
+td {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.sns-admin-link {
+  padding: 20px;
+  border-top: 1px solid #444;
+}
+
+.sns-admin-link a {
+  display: block;
+  text-align: center;
+  padding: 10px;
+  background-color: #00a8ff;
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.sns-admin-link a:hover {
+  background-color: #0097e6;
+}
+
+/* static/css/problem-admin.css 내부에 추가 */
+#notes {
+  margin-top: 40px; /* 원하는 만큼 숫자 조절 가능 (예: 60px 등) */
+}

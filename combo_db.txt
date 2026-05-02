@@ -1,0 +1,302 @@
+CREATE DATABASE combo_db;
+
+USE combo_db;
+
+-- 유저 테이블
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    username VARCHAR(50) NOT NULL,   -- 이름 → username (아이디)
+    password VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE users ADD COLUMN is_favorite BOOLEAN DEFAULT FALSE;
+
+ALTER TABLE users ADD COLUMN login_fail_count INT DEFAULT 0;
+ALTER TABLE users ADD COLUMN is_locked BOOLEAN DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT FALSE;
+
+INSERT INTO users (email, username, password, is_admin, is_locked, login_fail_count)
+VALUES (
+  'admin@example.com',
+  'admin11',
+  '$2b$12$NUYsyw6Sk.54wTss6oRCtOxCmnHyCkl7DJKLKjnYh1YQv7phrBnXG',
+  TRUE,
+  FALSE,
+  0
+);
+
+-- 문제 테이블(단계 번호, 문제 제목, 해결 목표, 문제 설명, 이동 링크)
+CREATE TABLE problems (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    stage INT NOT NULL,                -- 단계 번호
+    title VARCHAR(255) NOT NULL,       -- 문제 제목
+    objective TEXT NOT NULL,           -- 해결 목표
+    description TEXT,                  -- 문제 설명
+    link VARCHAR(255),                 -- 문제 이동 링크
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE problems
+ADD COLUMN flag VARCHAR(255) NOT NULL AFTER link;
+
+
+ALTER TABLE problems CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+
+ALTER TABLE problems MODIFY title VARCHAR(255) CHARACTER SET utf8mb4;
+ALTER TABLE problems MODIFY objective TEXT CHARACTER SET utf8mb4;
+ALTER TABLE problems MODIFY description TEXT CHARACTER SET utf8mb4;
+ALTER TABLE problems MODIFY link VARCHAR(255) CHARACTER SET utf8mb4;
+ALTER TABLE problems MODIFY flag VARCHAR(255) CHARACTER SET utf8mb4;
+
+
+
+
+-- 사용자 문제 풀이 유무
+CREATE TABLE user_problem_status (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    problem_id INT NOT NULL,
+    is_solved BOOLEAN DEFAULT FALSE,
+    solved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY (user_id, problem_id)
+);
+
+-- 게시물
+CREATE TABLE posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    content TEXT,                             -- 게시물 텍스트
+    image_path VARCHAR(255),                  -- 이미지 경로 (없을 수도 있음)
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+ALTER TABLE posts DROP FOREIGN KEY posts_ibfk_1;
+
+ALTER TABLE posts MODIFY content TEXT CHARACTER SET utf8mb4;
+
+ALTER TABLE posts
+ADD CONSTRAINT fk_posts_user
+FOREIGN KEY (user_id) REFERENCES SNS_users(id)
+ON DELETE CASCADE;
+
+
+-- 댓글
+CREATE TABLE comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    user_id INT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (post_id) REFERENCES posts(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- SNS 사용자용으로 수정된 테이블 재생성
+CREATE TABLE likes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    user_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (post_id, user_id),
+    FOREIGN KEY (post_id) REFERENCES posts(id),
+    FOREIGN KEY (user_id) REFERENCES SNS_users(id)  -- ✅ 여기만 수정됨!
+);
+
+-- 줄겨찾기(친구 목록)
+CREATE TABLE favorites (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    friend_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (friend_id) REFERENCES users(id),
+    UNIQUE (user_id, friend_id)
+);
+
+-- 여기서부터snsDB입니다.
+
+
+CREATE TABLE SNS_users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    userid VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
+
+ALTER TABLE sns_users
+ADD COLUMN is_locked BOOLEAN NOT NULL DEFAULT FALSE,
+ADD COLUMN login_fail_count INT NOT NULL DEFAULT 0;
+
+
+INSERT INTO SNS_users (userid, password)
+VALUES 
+  ('combo', 'combo-test'),
+  ('victim', '$2b$12$uMF3a2w5uFY0RxedxKLMZegf8KDeQwFb7sY/qLd1nRu6HRKxZ6pCm'),
+  ('combo-admin', 'combothirdteamteam');
+
+
+
+
+ALTER TABLE comments CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+
+ALTER TABLE SNS_users
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE sns_users ADD COLUMN is_admin BOOLEAN DEFAULT FALSE;
+
+
+
+-- 여기서부터관리자페이지DB
+-- 관리자 메모
+CREATE TABLE admin_notes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    note TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 시스템 로그
+CREATE TABLE logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    action VARCHAR(255),
+    ip VARCHAR(45),
+    time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE admin_notes CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+
+-- 기존 외래키 삭제
+ALTER TABLE comments DROP FOREIGN KEY comments_ibfk_2;
+
+-- 새 외래키 추가 (SNS_users 연결)
+ALTER TABLE comments
+ADD CONSTRAINT fk_comments_user
+FOREIGN KEY (user_id) REFERENCES SNS_users(id)
+ON DELETE CASCADE;
+
+-- 기존 외래키 삭제
+ALTER TABLE favorites DROP FOREIGN KEY favorites_ibfk_1;
+ALTER TABLE favorites DROP FOREIGN KEY favorites_ibfk_2;
+
+-- 새 외래키 추가
+ALTER TABLE favorites
+ADD CONSTRAINT fk_favorites_user
+FOREIGN KEY (user_id) REFERENCES SNS_users(id)
+ON DELETE CASCADE;
+
+ALTER TABLE favorites
+ADD CONSTRAINT fk_favorites_friend
+FOREIGN KEY (friend_id) REFERENCES SNS_users(id)
+ON DELETE CASCADE;
+
+CREATE TABLE sns_follows (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    follower_id INT NOT NULL,
+    following_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (follower_id) REFERENCES SNS_users(id) ON DELETE CASCADE,
+    FOREIGN KEY (following_id) REFERENCES SNS_users(id) ON DELETE CASCADE,
+    UNIQUE KEY (follower_id, following_id)
+);
+
+
+INSERT INTO problems (stage, title, objective, description, link, flag)
+VALUES (
+  1,
+  'Pass',
+  '해당 DB에서 SQL Injection을 활용하여 플래그를 찾으세요.',
+  '로그인 페이지에서 입력값 검증이 제대로 이루어지지 않고 있습니다.\n SQL Injection 기법을 활용하여 조건을 항상 참으로 만들어 인증을 우회해보세요.\n 비밀번호 없이 로그인에 성공하면 플래그를 획득할 수 있습니다.',
+  '/sns-login',
+  'HY{audi_etron_gt}'
+);
+
+INSERT INTO problems (stage, title, objective, description, link, flag)
+VALUES (
+  2,
+  '슬쩍 보기 금지',
+  '로그인된 상태에서 다른 사용자의 마이페이지에 접근해보세요.',
+  '1단계에서 관리자 계정으로 로그인하는 데 성공했습니다.\n이제 당신은 SNS에 들어가 자신의 마이페이지(/mypage)를 자유롭게 볼 수 있습니다.\n\n그런데 문득 궁금해집니다.\n"다른 사람의 마이페이지는 어떻게 생겼을까?"\n\n사이트 주소를 잘 살펴보면, 사용자 정보를 조회하는 페이지는 /user/<아이디> 형식이라는 것을 알 수 있습니다.\n예를 들어, sns_admin이라는 사용자가 있다면 /user/sns_admin 으로 접속할 수 있겠죠?\n\n과연 이 페이지는 로그인한 사용자만 접근 가능하도록 잘 막혀 있을까요?\n아니면 누구든 로그인만 하면 남의 마이페이지도 몰래 볼 수 있게 되어 있을까요?\n\n직접 확인해보세요.\n그리고 그 결과로 얻은 플래그를 제출하세요.',
+  '/index',
+  'FLAG{idor_exposed_user_info}'
+);
+
+INSERT INTO problems (stage, title, objective, description, link, flag) VALUES
+(3,
+'hidden admin',
+'관리자 계정을 탈취해 sns 페이지에 접속해 보세요.',
+'SNS 관리자 페이지는 로그인한 사용자 중 is_admin이 True인 경우에만 접근할 수 있습니다. SQL Injection을 통해 우회할 수 있는 방법을 찾아보세요.',
+'/sns-login',
+'FLAG{who_needs_admin_login_anyway}');
+
+INSERT INTO problems (stage, title, objective, description, link, flag)
+VALUES (
+  4,
+  '프로필에 악성 스크립트 삽입',
+  'XSS 취약점을 이용해 관리자에게 악성 스크립트를 삽입하여 실행시키세요.',
+  'SNS 마이페이지에서는 아이디와 비밀번호를 변경할 수 있다. 아이디 입력값에 대한 필터링이 미흡할 수 있다. 자바스크립트 코드(<script> 등)를 아이디란에 삽입한 뒤 저장해보자. 관리자 페이지에서 해당 유저 정보를 열람할 때 스크립트가 실행되면 성공이다.\n\n스크립트가 실행되면 관리자 브라우저에서 특정 주소 /flag4로 요청을 보내도록 유도하자.',
+  '/sns-login',
+  'FLAG{xss_profile_update_win}'
+);
+
+INSERT INTO problems (stage, title, objective, description, link, flag)
+VALUES (
+  5,
+  '관리자 전용 브라우저',
+  'User-Agent 값을 조작하여 관리자 전용 페이지에 접근하세요.',
+  '사이트의 SNS 관리자 페이지 내부에는 오직 "AdminBot"이라는 User-Agent를 가진 클라이언트만 접근 가능한 비밀 페이지가 있습니다. 이 페이지는 일반 브라우저나 사용자 세션만으로는 접근할 수 없습니다. 요청 헤더를 조작하여 관리자처럼 위장하고 플래그를 획득하세요.',
+  '/sns-admin/secret-info',
+  'FLAG{ua_based_auth_bypass}'
+);
+
+
+INSERT INTO problems (stage, title, objective, description, link, flag) VALUES
+(
+  6,
+  '관리자 계정 사칭',
+  '관리자 계정으로 속여 댓글을 쓰고 플래그를 확득하세요.',
+  'SNS 게시물에 댓글을 달 때, 로그인된 사용자 정보와 별개로 클라이언트에서 username 값을 조작할 수 있습니다. \n 이를 이용해 관리자가 아닌 사용자가 combo-admin 계정으로 댓글을 등록하는 것이 가능합니다.\n게시물의 id는 관리자 페이지에서 확인 가능합니다. 댓글 내용에 "6단계 풀이 완료!"라는 문구를 포함시키면 플래그가 나타납니다.
+\n\n 아래의 일반 사용자 계정을 통해 들어가서 플래그를 찾아보세요!
+\n 아이디 : combo
+\n 비번 : combo
+\n\n 관리자 계정을 사칭하여 문구를 넣으면 알림창이 뜨도록 유도해야합니다.  플래그가 있는지 확인하고 플래그를 알림창에 띄우세요.',
+  '/sns-login',
+  'FLAG{fake_admin_comment_success_XD}'
+);
+
+
+INSERT INTO problems (stage, title, objective, description, link, flag)
+VALUES (
+    7,
+    'Double-Encoded Log Sniper',
+    '이중 Base64 인코딩과 normpath 기반 절대경로 검증을 우회하여 상위 디렉터리에 숨겨진 flag.txt 파일을 획득하세요.',
+    'Local File Inclusion(LFI) 취약점이 숨어 있는 특정 엔드포인트가 있습니다. 이곳은 사용자가 전송한 Base64 문자열을 디코딩해 .txt 파일을 열어주지만, 흔한 ../, 중복 슬래시, URL 인코딩 등의 우회 기법은 모두 차단되어 있습니다. normpath와 절대 경로 검증을 뚫고 상위 디렉터리에 숨어 있는 플래그 파일을 읽어낼 수 있는 창의적인 Base64 페이로드를 찾아보세요.',
+    '/index',
+    'FLAG{lfi_filter_bypass_pro}'
+);
+
+INSERT INTO problems (stage, title, objective, description, link, flag)
+VALUES (
+  8,
+  'Unseen Routes',
+  '사이트에 숨겨진 경로를 robots.txt 파일에서 찾아내세요.',
+  '사이트의 루트 디렉터리에 robots.txt 파일이 존재합니다. \n파일 내용을 확인해 숨겨진 경로를 찾아보세요.\n 최종적으로 robots.txt 파일을 열어 플래그를 획득할 수 있습니다.',
+  '/roproblem',
+  'FLAG{smc_30211}'
+);
+
+ALTER TABLE sns_users ADD COLUMN owner_user_id INT;
+
+ALTER TABLE posts ADD COLUMN owner_user_id INT;
+ALTER TABLE comments ADD COLUMN owner_user_id INT;
+ALTER TABLE favorites ADD COLUMN owner_user_id INT;
+ALTER TABLE likes ADD COLUMN owner_user_id INT;
+
+CREATE TABLE post_hide_status (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    post_id INT NOT NULL,
+    UNIQUE KEY (user_id, post_id)
+);
+
+ALTER TABLE problems ADD COLUMN locked BOOLEAN DEFAULT 0;

@@ -1,0 +1,84 @@
+@import url('problem-detail.css');
+
+
+.layout {
+  display: flex;
+  max-width: 1100px;
+  width: 100%;
+  height: 95vh;
+  margin: 30px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow: hidden; /* 중요: 내부 넘침 방지 */
+}
+
+.container {
+  flex: 1;
+  padding: 30px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;   /* 스크롤 가능하게 함 */
+}
+
+.list-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  color: #222;
+}
+
+.problem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.problem-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 20px;
+  background-color: #fafafa;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.problem-card h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: #333;
+}
+
+.problem-card p {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.go-button {
+  padding: 8px 16px;
+  border: 1px solid #007BFF;
+  border-radius: 4px;
+  background-color: white;
+  color: #007BFF;
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  margin-top: 10px;
+}
+
+.go-button:hover {
+  background-color: #007BFF;
+  color: white;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.go-button.disabled {
+  background-color: #ccc;
+  color: #777;
+  border-color: #aaa;
+  cursor: not-allowed;
+}

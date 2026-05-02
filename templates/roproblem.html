@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>1단계 - robots.txt 문제</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/problem-admin.css') }}">
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>3조 문제</h2>
+    <nav>
+      <ul>
+        {% for p in problems %}
+          <li>
+            <a href="{{ url_for('problem_detail', problem_id=p.id) }}" class="menu-button">{{ p.stage }}단계</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="sns-admin-link">
+      <a href="{{ url_for('problem_list') }}">문제 리스트로 이동</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="card">
+      
+      <h3>{{ problem.title }}</h3>
+      <p><strong>목표:</strong> {{ problem.objective }}</p>
+      <p>{{ problem.description }}</p>
+      <p><a href="{{ problem.link }}" target="_blank">문제 사이트 접속</a></p>
+    </div>
+
+    <div class="card">
+      <h3>FLAG 제출</h3>
+      <form method="POST">
+        <input type="text" id="flag-input" name="flag_input" placeholder="FLAG를 입력하세요" required>
+        <button type="submit">제출</button>
+      </form>
+      {% if result == 'success' %}
+        <p style="color: green;">✅ 정답입니다!</p>
+      {% elif result == 'fail' %}
+        <p style="color: red;">❌ 오답입니다. 다시 시도해보세요.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/problem.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+INSERT INTO problems (stage, title, objective, description, link, flag)
+VALUES
+-- 1단계
+(1, '1단계: 감시 피하기 ― 시스템의 구멍 찾기',
+ '사용자 권한 관리의 허점을 분석해보세요.',
+ '타인의 프로필/기록 열람 가능성을 점검하는 모의 환경입니다.\n힌트: /user/you → /user/admin',
+ '/problem/101',
+ 'FLAG{unauthorized_user_data_access}'),
+
+-- 2단계
+(2, '2단계: 인증 체계 우회 탐색',
+ '인증 구조를 분석해 시스템 접근 허점을 파악하세요.',
+ '쿼리 또는 토큰 구조를 기반으로 인증 우회 가능성을 검토합니다.',
+ '/problem/102',
+ 'FLAG{admin_login_bypass}'),
+
+-- 3단계
+(3, '3단계: 클라이언트 입력 처리 점검',
+ '입력 값 검증 실패로 인한 코드 실행 가능성을 확인하세요.',
+ '입력값이 필터링되지 않고 렌더링될 때 발생할 수 있는 이슈를 점검합니다.',
+ '/problem/103',
+ 'FLAG{sentinel_session_stolen}'),
+
+-- 4단계
+(4, '4단계: 시스템 명령 위조 테스트',
+ '시스템 요청이 외부에서 실행될 수 있는 구조인지 확인하세요.',
+ '사이트 간 요청 위조(CSRF) 관련 정책이 잘 적용되었는지 실습합니다.',
+ '/problem/104',
+ 'FLAG{sentinel_control_hijacked}'),
+
+-- 5단계
+(5, '5단계: 내부 API 접근 가능성 분석',
+ '외부 입력을 통해 내부 통신 경로에 접근 가능한지 검토합니다.',
+ '서버 간 요청 위조(SSRF) 환경에서 내부 시스템이 노출되어 있는지 실습합니다.',
+ '/problem/105',
+ 'FLAG{combo_net_terminated}');

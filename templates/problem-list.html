@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>문제 리스트</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/problem-list.css') }}">
+</head>
+<body>
+
+  <!-- <div class="top-bar">
+    <a href="#" class="home-button" onclick="return false;">홈</a>
+    <a href="#" class="home-button" onclick="alert('문의/신고 기능은 현재 준비 중입니다.'); return false;">문의/신고</a>
+    {% if session.get('user') %}
+      <a href="{{ url_for('logout_problem') }}" class="home-button">로그아웃</a>
+    {% endif %}
+
+  </div> -->
+  
+
+  <div class="layout">
+    <!-- 사이드바 -->
+    <aside class="sidebar">
+      <div class="logo">3조</div>
+      <ul>
+        {% for stage_num in range(1, 6) %}
+          <li><a href="#stage{{ stage_num }}">{{ stage_num }}단계</a></li>
+        {% endfor %}
+      </ul>
+    </aside>
+
+    <!-- 문제 카드들 -->
+    <div class="container">
+      <h1 class="list-title">문제 리스트</h1>
+
+      {% if all_cleared %}
+        <div style="padding: 10px; background-color: #e0ffe0; border: 1px solid #77cc77; margin-bottom: 20px; text-align: center; color: black">
+          모든 문제를 해결하셨습니다! 축하합니다!
+        </div>
+      {% endif %}
+      <div class="problem-list">
+        {% for problem in problems %}
+          <div class="problem-card" id="stage{{ problem.stage }}">
+            <h2>{{ problem.stage }}단계 - {{ problem.title }}</h2>
+            <p><strong>해결 목표:</strong> {{ problem.objective }}</p>
+            <a href="{{ url_for('problem_detail', problem_id=problem.id) }}"
+              class="go-button {% if problem.locked %}disabled{% endif %}"
+              {% if problem.locked %}onclick="return false;"{% endif %}>
+              바로가기
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% if all_cleared %}
+<button id="next-btn" onclick="goToEnding()">넘어가기</button>
+{% endif %}
+
+<style>
+  #next-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-family: 'monospace';
+    background: #789c78;
+    color: black;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    z-index: 9999;
+  }
+</style>
+
+<script>
+  function goToEnding() {
+    window.location.href = "/story/ending";
+  }
+</script>
+
+</body>
+</html>
